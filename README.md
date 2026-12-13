@@ -754,6 +754,20 @@ as long as they are supported by the loaders specified by the developer of the t
 $import: [first.yml, second.json, third.config.js]
 ```
 
+An imported file that does not exist is ignored.
+To make the import fail instead, reference the file with an object and mark it as required.
+Objects and paths can be mixed in an array:
+
+```yaml
+$import:
+  - file: first.yml
+    required: true
+  - second.json
+```
+
+Any other problem with an imported file, such as a file that can't be read or parsed,
+or a file that imports itself, is always an error.
+
 ## Contributing & Development
 
 Please note that this project is released with a [Contributor Code of Conduct](CODE_OF_CONDUCT.md). By participating in this project you agree to abide by its terms.

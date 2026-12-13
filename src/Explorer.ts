@@ -1,7 +1,11 @@
 import fs from 'fs/promises';
 import path from 'path';
 import { globalConfigSearchPlaces } from './defaults';
-import { ExplorerBase, getExtensionDescription } from './ExplorerBase.js';
+import {
+  ExplorerBase,
+  getExtensionDescription,
+  isSkippableImportError,
+} from './ExplorerBase.js';
 import { hasOwn, mergeAll } from './merge';
 import {
   Config,
@@ -113,14 +117,11 @@ export class Explorer extends ExplorerBase<InternalOptions> {
     return await search();
   }
 
-  async #readConfiguration(
-    filepath: string,
-    importStack: Array<string> = [],
-  ): Promise<CosmiconfigResult> {
+  async #readConfiguration(filepath: string): Promise<CosmiconfigResult> {
     const contents = decodeFileContent(await fs.readFile(filepath));
     return this.toCosmiconfigResult(
       filepath,
-      await this.#loadConfigFileWithImports(filepath, contents, importStack),
+      await this.#loadConfigFileWithImports(filepath, contents, []),
     );
   }
 
@@ -135,22 +136,41 @@ export class Explorer extends ExplorerBase<InternalOptions> {
       return loadedContent;
     }
 
-    const fileDirectory = path.dirname(filepath);
     const { $import: imports, ...ownContent } = loadedContent;
-    const importPaths = Array.isArray(imports) ? imports : [imports];
     const newImportStack = [...importStack, filepath];
-    this.validateImports(filepath, importPaths, newImportStack);
+    const resolvedImports = this.resolveImports(
+      filepath,
+      imports,
+      newImportStack,
+    );
 
     const importedConfigs = await Promise.all(
-      importPaths.map(async (importPath) => {
-        const fullPath = path.resolve(fileDirectory, importPath);
-        const result = await this.#readConfiguration(fullPath, newImportStack);
+      resolvedImports.map(async ({ fullPath, required }) => {
+        // Only a failure to read the imported file itself can be skipped;
+        // errors from loading it (including its own imports) are not
+        let importedContents: string;
+        try {
+          importedContents = decodeFileContent(await fs.readFile(fullPath));
+        } catch (error) {
+          if (isSkippableImportError(error, required)) {
+            return [];
+          }
+          throw error;
+        }
+        const result = this.toCosmiconfigResult(
+          fullPath,
+          await this.#loadConfigFileWithImports(
+            fullPath,
+            importedContents,
+            newImportStack,
+          ),
+        );
 
-        return result?.config;
+        return [result?.config];
       }),
     );
 
-    return mergeAll([...importedConfigs, ownContent], {
+    return mergeAll([...importedConfigs.flat(), ownContent], {
       mergeArrays: this.config.mergeImportArrays,
     });
   }

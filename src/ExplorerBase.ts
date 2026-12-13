@@ -15,6 +15,36 @@ import { getPropertyByPath } from './util.js';
 /**
  * @internal
  */
+export interface ResolvedImport {
+  fullPath: string;
+  required: boolean;
+}
+
+function toImportOptions(entry: unknown): {
+  file?: unknown;
+  required?: unknown;
+} {
+  if (typeof entry === 'string') {
+    return { file: entry };
+  }
+  return typeof entry === 'object' && entry !== null ? entry : {};
+}
+
+/**
+ * A missing file only fails the import if the import is marked as required.
+ *
+ * @internal
+ */
+export function isSkippableImportError(
+  error: NodeJS.ErrnoException,
+  required: boolean,
+): boolean {
+  return !required && error.code === 'ENOENT';
+}
+
+/**
+ * @internal
+ */
 export abstract class ExplorerBase<
   T extends InternalOptions | InternalOptionsSync,
 > {
@@ -104,19 +134,28 @@ export abstract class ExplorerBase<
     return { config, filepath };
   }
 
-  protected validateImports(
+  protected resolveImports(
     containingFilePath: string,
-    imports: Array<unknown>,
+    imports: unknown,
     importStack: Array<string>,
-  ): asserts imports is Array<string> {
+  ): Array<ResolvedImport> {
     const fileDirectory = path.dirname(containingFilePath);
-    for (const importPath of imports) {
-      if (typeof importPath !== 'string') {
+    const entries: Array<unknown> = Array.isArray(imports)
+      ? imports
+      : [imports];
+    return entries.map((entry) => {
+      const { file, required = false } = toImportOptions(entry);
+      if (typeof file !== 'string') {
         throw new Error(
-          `${containingFilePath}: Key $import must contain a string or a list of strings`,
+          `${containingFilePath}: Key $import must contain a string, an object with a "file" string, or a list of those`,
         );
       }
-      const fullPath = path.resolve(fileDirectory, importPath);
+      if (typeof required !== 'boolean') {
+        throw new Error(
+          `${containingFilePath}: Key "required" of an $import entry must be a boolean`,
+        );
+      }
+      const fullPath = path.resolve(fileDirectory, file);
       if (fullPath === containingFilePath) {
         throw new Error(`Self-import detected in ${containingFilePath}`);
       }
@@ -129,7 +168,8 @@ ${[...importStack, fullPath]
   .join('\n')} (same as ${idx + 1}.)`,
         );
       }
-    }
+      return { fullPath, required };
+    });
   }
 
   protected getSearchPlacesForDir(

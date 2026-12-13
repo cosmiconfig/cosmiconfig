@@ -1,7 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 import { globalConfigSearchPlacesSync } from './defaults';
-import { ExplorerBase, getExtensionDescription } from './ExplorerBase.js';
+import {
+  ExplorerBase,
+  getExtensionDescription,
+  isSkippableImportError,
+} from './ExplorerBase.js';
 import { hasOwn, mergeAll } from './merge';
 import {
   Config,
@@ -111,14 +115,11 @@ export class ExplorerSync extends ExplorerBase<InternalOptionsSync> {
     return search();
   }
 
-  #readConfiguration(
-    filepath: string,
-    importStack: Array<string> = [],
-  ): CosmiconfigResult {
+  #readConfiguration(filepath: string): CosmiconfigResult {
     const contents = decodeFileContent(fs.readFileSync(filepath));
     return this.toCosmiconfigResult(
       filepath,
-      this.#loadConfigFileWithImports(filepath, contents, importStack),
+      this.#loadConfigFileWithImports(filepath, contents, []),
     );
   }
 
@@ -133,18 +134,39 @@ export class ExplorerSync extends ExplorerBase<InternalOptionsSync> {
       return loadedContent;
     }
 
-    const fileDirectory = path.dirname(filepath);
     const { $import: imports, ...ownContent } = loadedContent;
-    const importPaths = Array.isArray(imports) ? imports : [imports];
     const newImportStack = [...importStack, filepath];
-    this.validateImports(filepath, importPaths, newImportStack);
+    const resolvedImports = this.resolveImports(
+      filepath,
+      imports,
+      newImportStack,
+    );
 
-    const importedConfigs = importPaths.map((importPath) => {
-      const fullPath = path.resolve(fileDirectory, importPath);
-      const result = this.#readConfiguration(fullPath, newImportStack);
+    const importedConfigs = resolvedImports.flatMap(
+      ({ fullPath, required }) => {
+        // Only a failure to read the imported file itself can be skipped;
+        // errors from loading it (including its own imports) are not
+        let importedContents: string;
+        try {
+          importedContents = decodeFileContent(fs.readFileSync(fullPath));
+        } catch (error) {
+          if (isSkippableImportError(error, required)) {
+            return [];
+          }
+          throw error;
+        }
+        const result = this.toCosmiconfigResult(
+          fullPath,
+          this.#loadConfigFileWithImports(
+            fullPath,
+            importedContents,
+            newImportStack,
+          ),
+        );
 
-      return result?.config;
-    });
+        return [result?.config];
+      },
+    );
     return mergeAll([...importedConfigs, ownContent], {
       mergeArrays: this.config.mergeImportArrays,
     });
