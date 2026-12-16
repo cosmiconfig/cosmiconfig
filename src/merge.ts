@@ -60,5 +60,9 @@ export function mergeAll(
   options: MergeOptions,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): any {
-  return objects.reduce((target, source) => merge(target, source, options), {});
+  return objects.reduce(
+    (target, source) =>
+      source == null ? target : merge(target, source, options),
+    {},
+  );
 }

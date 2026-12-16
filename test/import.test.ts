@@ -61,6 +61,42 @@ describe('imports', () => {
     });
   });
 
+  describe('imports without configuration', () => {
+    const file = temp.absolutePath('foo.yml');
+    const cases = [
+      { description: 'blank', contents: '  \n  ' },
+      { description: 'null', contents: 'null' },
+    ];
+
+    beforeEach(() => {
+      temp.createFile('base.yml', 'fromBase: true\noverride: false');
+      temp.createFile(
+        'foo.yml',
+        '$import: [base.yml, empty.yml]\nfromLocal: true\noverride: true',
+      );
+    });
+
+    const expected = { fromBase: true, fromLocal: true, override: true };
+
+    test.each(cases)(
+      'ignores a $description base file (async)',
+      async ({ contents }) => {
+        temp.createFile('empty.yml', contents);
+        const result = await cosmiconfig('import-tests').load(file);
+        expect(result.config).toEqual(expected);
+      },
+    );
+
+    test.each(cases)(
+      'ignores a $description base file (sync)',
+      ({ contents }) => {
+        temp.createFile('empty.yml', contents);
+        const result = cosmiconfigSync('import-tests').load(file);
+        expect(result.config).toEqual(expected);
+      },
+    );
+  });
+
   describe('merges arrays by default', () => {
     beforeEach(() => {
       temp.createFile('foo.base.yml', 'foo: [1, 2]');
