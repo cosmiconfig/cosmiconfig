@@ -76,21 +76,13 @@ describe('cosmiconfig meta config', () => {
         temp
           .getSpyPathCalls(readFileSyncSpy)
           .filter((path) => !path.includes('/node_modules/')),
-      ).toEqual([
-        'package.json',
-        'package.yaml',
-        '.config/config.json',
-        '.config/config.yaml',
-        '.config/config.yml',
-      ]);
+      ).toEqual(['.config/config.yml']);
       readFileSyncSpy.mockClear();
 
       const readFileSpy = vi.spyOn(fsPromises, 'readFile');
       const result = await explorer.search(startDir);
       expect(temp.getSpyPathCalls(readFileSpy)).toEqual([
         '.config/config.yml',
-        'sub/.foo-config',
-        'sub/.foo.config.yml',
         '.foo-config',
       ]);
 
@@ -151,13 +143,7 @@ describe('cosmiconfig meta config', () => {
       ) {
         expect(
           constructFiles.filter((path) => !path.includes('/node_modules/')),
-        ).toEqual([
-          'package.json',
-          'package.yaml',
-          '.config/config.json',
-          '.config/config.yaml',
-          '.config/config.yml',
-        ]);
+        ).toEqual(['.config/config.yml']);
 
         expect(
           temp

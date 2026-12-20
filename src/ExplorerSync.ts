@@ -6,15 +6,20 @@ import { hasOwn, mergeAll } from './merge';
 import {
   Config,
   CosmiconfigResult,
-  InternalOptionsSync,
+  DirCache,
+  DirEntries,
   DirToSearch,
+  InternalOptionsSync,
 } from './types.js';
 import {
   decodeFileContent,
   emplace,
   getPropertyByPath,
   getSearchCacheKey,
+  getSubdirSegments,
   isDirectorySync,
+  normalizeDirEntry,
+  readDirectorySync,
 } from './util.js';
 
 /**
@@ -44,7 +49,18 @@ export class ExplorerSync extends ExplorerBase<InternalOptionsSync> {
     }
 
     from = path.resolve(from);
-    const dirs = this.#getDirs(from);
+    const dirCache: DirCache = this.dirCache ?? new Map();
+    const getDirEntries = (dirPath: string): DirEntries => {
+      if (dirCache.has(dirPath)) {
+        return dirCache.get(dirPath);
+      }
+      const entries = readDirectorySync(dirPath);
+      if (entries !== undefined) {
+        dirCache.set(dirPath, entries);
+      }
+      return entries;
+    };
+    const dirs = this.#getDirs(from, getDirEntries);
     const firstDirIter = dirs.next();
     /* istanbul ignore if -- @preserve */
     if (firstDirIter.done) {
@@ -55,12 +71,26 @@ export class ExplorerSync extends ExplorerBase<InternalOptionsSync> {
     }
     let currentDir = firstDirIter.value;
     const search = (): CosmiconfigResult => {
-      /* istanbul ignore if -- @preserve */
-      if (isDirectorySync(currentDir.path)) {
+      const currentEntries = getDirEntries(currentDir.path);
+      if (
+        currentEntries !== null &&
+        (currentEntries !== undefined || isDirectorySync(currentDir.path))
+      ) {
         for (const filepath of this.getSearchPlacesForDir(
           currentDir,
           globalConfigSearchPlacesSync,
         )) {
+          if (
+            currentEntries !== undefined &&
+            !this.#hasCandidateFile(
+              currentDir.path,
+              currentEntries,
+              filepath,
+              getDirEntries,
+            )
+          ) {
+            continue;
+          }
           try {
             const result = this.#readConfiguration(filepath);
             if (
@@ -177,6 +207,43 @@ export class ExplorerSync extends ExplorerBase<InternalOptionsSync> {
     }
   }
 
+  #hasCandidateFile(
+    currentDir: string,
+    currentEntries: Set<string>,
+    filepath: string,
+    getDirEntries: (dirPath: string) => DirEntries,
+  ): boolean {
+    const placeDir = path.dirname(filepath);
+    const placeName = normalizeDirEntry(path.basename(filepath));
+    if (placeDir === currentDir) {
+      return currentEntries.has(placeName);
+    }
+    const segments = getSubdirSegments(currentDir, placeDir);
+    let entries: DirEntries;
+    if (segments === null) {
+      entries = getDirEntries(placeDir);
+    } else {
+      let dir = currentDir;
+      entries = currentEntries;
+      for (const segment of segments) {
+        if (!entries.has(normalizeDirEntry(segment))) {
+          return false;
+        }
+        dir = path.join(dir, segment);
+        entries = getDirEntries(dir);
+        if (entries === null) {
+          return false;
+        }
+        if (entries === undefined) {
+          return true;
+        }
+      }
+    }
+    return (
+      entries === undefined || (entries !== null && entries.has(placeName))
+    );
+  }
+
   #fileExists(path: string): boolean {
     try {
       fs.statSync(path);
@@ -186,7 +253,10 @@ export class ExplorerSync extends ExplorerBase<InternalOptionsSync> {
     }
   }
 
-  *#getDirs(startDir: string): Iterator<DirToSearch> {
+  *#getDirs(
+    startDir: string,
+    getDirEntries: (dirPath: string) => DirEntries,
+  ): Iterator<DirToSearch> {
     switch (this.config.searchStrategy) {
       case 'none': {
         // there is no next dir
@@ -197,10 +267,13 @@ export class ExplorerSync extends ExplorerBase<InternalOptionsSync> {
         let currentDir = startDir;
         while (true) {
           yield { path: currentDir, isGlobalConfig: false };
+          const entries = getDirEntries(currentDir);
           let foundPackageFile = false;
-          for (const ext of ['json', 'yaml']) {
-            const packageFile = path.join(currentDir, `package.${ext}`);
-            if (this.#fileExists(packageFile)) {
+          for (const name of ['package.json', 'package.yaml']) {
+            if (
+              (entries === undefined || entries?.has(name)) &&
+              this.#fileExists(path.join(currentDir, name))
+            ) {
               foundPackageFile = true;
               break;
             }

@@ -49,64 +49,7 @@ describe('finds rc file in third searched dir, with a package.json lacking prop'
   const startDir = temp.absolutePath('a/b/c/d/e/f');
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/.foorc.mjs',
-    'a/b/c/d/e/f/.foorc.cts',
-    'a/b/c/d/e/f/.foorc.mts',
-    'a/b/c/d/e/f/.config/foorc',
-    'a/b/c/d/e/f/.config/foorc.json',
-    'a/b/c/d/e/f/.config/foorc.yaml',
-    'a/b/c/d/e/f/.config/foorc.yml',
-    'a/b/c/d/e/f/.config/foorc.js',
-    'a/b/c/d/e/f/.config/foorc.ts',
-    'a/b/c/d/e/f/.config/foorc.cjs',
-    'a/b/c/d/e/f/.config/foorc.mjs',
-    'a/b/c/d/e/f/.config/foorc.cts',
-    'a/b/c/d/e/f/.config/foorc.mts',
-    'a/b/c/d/e/f/foo.config.js',
-    'a/b/c/d/e/f/foo.config.ts',
-    'a/b/c/d/e/f/foo.config.cjs',
-    'a/b/c/d/e/f/foo.config.mjs',
-    'a/b/c/d/e/f/foo.config.cts',
-    'a/b/c/d/e/f/foo.config.mts',
-    'a/b/c/d/e/package.json',
-    'a/b/c/d/e/.foorc',
-    'a/b/c/d/e/.foorc.json',
-    'a/b/c/d/e/.foorc.yaml',
-    'a/b/c/d/e/.foorc.yml',
-    'a/b/c/d/e/.foorc.js',
-    'a/b/c/d/e/.foorc.ts',
-    'a/b/c/d/e/.foorc.cjs',
-    'a/b/c/d/e/.foorc.mjs',
-    'a/b/c/d/e/.foorc.cts',
-    'a/b/c/d/e/.foorc.mts',
-    'a/b/c/d/e/.config/foorc',
-    'a/b/c/d/e/.config/foorc.json',
-    'a/b/c/d/e/.config/foorc.yaml',
-    'a/b/c/d/e/.config/foorc.yml',
-    'a/b/c/d/e/.config/foorc.js',
-    'a/b/c/d/e/.config/foorc.ts',
-    'a/b/c/d/e/.config/foorc.cjs',
-    'a/b/c/d/e/.config/foorc.mjs',
-    'a/b/c/d/e/.config/foorc.cts',
-    'a/b/c/d/e/.config/foorc.mts',
-    'a/b/c/d/e/foo.config.js',
-    'a/b/c/d/e/foo.config.ts',
-    'a/b/c/d/e/foo.config.cjs',
-    'a/b/c/d/e/foo.config.mjs',
-    'a/b/c/d/e/foo.config.cts',
-    'a/b/c/d/e/foo.config.mts',
-    'a/b/c/d/package.json',
-    'a/b/c/d/.foorc',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/package.json', 'a/b/c/d/.foorc'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -146,36 +89,7 @@ describe('finds package.json prop in second searched dir', () => {
   const startDir = temp.absolutePath('a/b/c/d/e/f');
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/.foorc.mjs',
-    'a/b/c/d/e/f/.foorc.cts',
-    'a/b/c/d/e/f/.foorc.mts',
-    'a/b/c/d/e/f/.config/foorc',
-    'a/b/c/d/e/f/.config/foorc.json',
-    'a/b/c/d/e/f/.config/foorc.yaml',
-    'a/b/c/d/e/f/.config/foorc.yml',
-    'a/b/c/d/e/f/.config/foorc.js',
-    'a/b/c/d/e/f/.config/foorc.ts',
-    'a/b/c/d/e/f/.config/foorc.cjs',
-    'a/b/c/d/e/f/.config/foorc.mjs',
-    'a/b/c/d/e/f/.config/foorc.cts',
-    'a/b/c/d/e/f/.config/foorc.mts',
-    'a/b/c/d/e/f/foo.config.js',
-    'a/b/c/d/e/f/foo.config.ts',
-    'a/b/c/d/e/f/foo.config.cjs',
-    'a/b/c/d/e/f/foo.config.mjs',
-    'a/b/c/d/e/f/foo.config.cts',
-    'a/b/c/d/e/f/foo.config.mts',
-    'a/b/c/d/e/package.json',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/package.json'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -225,32 +139,6 @@ describe('finds package.json with nested packageProp in second searched dir', ()
 
   const expectedFilesChecked = [
     'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/.foorc.mjs',
-    'a/b/c/d/e/f/.foorc.cts',
-    'a/b/c/d/e/f/.foorc.mts',
-    'a/b/c/d/e/f/.config/foorc',
-    'a/b/c/d/e/f/.config/foorc.json',
-    'a/b/c/d/e/f/.config/foorc.yaml',
-    'a/b/c/d/e/f/.config/foorc.yml',
-    'a/b/c/d/e/f/.config/foorc.js',
-    'a/b/c/d/e/f/.config/foorc.ts',
-    'a/b/c/d/e/f/.config/foorc.cjs',
-    'a/b/c/d/e/f/.config/foorc.mjs',
-    'a/b/c/d/e/f/.config/foorc.cts',
-    'a/b/c/d/e/f/.config/foorc.mts',
-    'a/b/c/d/e/f/foo.config.js',
-    'a/b/c/d/e/f/foo.config.ts',
-    'a/b/c/d/e/f/foo.config.cjs',
-    'a/b/c/d/e/f/foo.config.mjs',
-    'a/b/c/d/e/f/foo.config.cts',
-    'a/b/c/d/e/f/foo.config.mts',
     'a/b/c/d/e/package.json',
   ];
 
@@ -290,30 +178,7 @@ describe('finds JS file in first searched dir', () => {
   const startDir = temp.absolutePath('a/b/c/d/e/f');
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/.foorc.mjs',
-    'a/b/c/d/e/f/.foorc.cts',
-    'a/b/c/d/e/f/.foorc.mts',
-    'a/b/c/d/e/f/.config/foorc',
-    'a/b/c/d/e/f/.config/foorc.json',
-    'a/b/c/d/e/f/.config/foorc.yaml',
-    'a/b/c/d/e/f/.config/foorc.yml',
-    'a/b/c/d/e/f/.config/foorc.js',
-    'a/b/c/d/e/f/.config/foorc.ts',
-    'a/b/c/d/e/f/.config/foorc.cjs',
-    'a/b/c/d/e/f/.config/foorc.mjs',
-    'a/b/c/d/e/f/.config/foorc.cts',
-    'a/b/c/d/e/f/.config/foorc.mts',
-    'a/b/c/d/e/f/foo.config.js',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/f/foo.config.js'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -356,32 +221,7 @@ describe('finds CJS file in first searched dir', () => {
   const startDir = temp.absolutePath('a/b/c/d/e/f');
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/.foorc.mjs',
-    'a/b/c/d/e/f/.foorc.cts',
-    'a/b/c/d/e/f/.foorc.mts',
-    'a/b/c/d/e/f/.config/foorc',
-    'a/b/c/d/e/f/.config/foorc.json',
-    'a/b/c/d/e/f/.config/foorc.yaml',
-    'a/b/c/d/e/f/.config/foorc.yml',
-    'a/b/c/d/e/f/.config/foorc.js',
-    'a/b/c/d/e/f/.config/foorc.ts',
-    'a/b/c/d/e/f/.config/foorc.cjs',
-    'a/b/c/d/e/f/.config/foorc.mjs',
-    'a/b/c/d/e/f/.config/foorc.cts',
-    'a/b/c/d/e/f/.config/foorc.mts',
-    'a/b/c/d/e/f/foo.config.js',
-    'a/b/c/d/e/f/foo.config.ts',
-    'a/b/c/d/e/f/foo.config.cjs',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/f/foo.config.cjs'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -419,33 +259,7 @@ describe('finds ESM foo.config.mjs file in first searched dir', () => {
   const startDir = temp.absolutePath(`${dirPrefix}/a/b/c/d/e/f`);
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    `${dirPrefix}/a/b/c/d/e/f/package.json`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.json`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.yaml`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.yml`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.js`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.ts`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.cjs`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.mjs`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.cts`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.mts`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.json`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.yaml`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.yml`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.js`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.ts`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.cjs`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.mjs`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.cts`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.mts`,
-    `${dirPrefix}/a/b/c/d/e/f/foo.config.js`,
-    `${dirPrefix}/a/b/c/d/e/f/foo.config.ts`,
-    `${dirPrefix}/a/b/c/d/e/f/foo.config.cjs`,
-    `${dirPrefix}/a/b/c/d/e/f/foo.config.mjs`,
-  ];
+  const expectedFilesChecked = [`${dirPrefix}/a/b/c/d/e/f/foo.config.mjs`];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -480,26 +294,6 @@ describe('finds ESM foo.config.js file in first searched dir', () => {
 
   const expectedFilesChecked = [
     `${dirPrefix}/a/b/c/d/e/f/package.json`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.json`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.yaml`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.yml`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.js`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.ts`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.cjs`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.mjs`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.cts`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.mts`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.json`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.yaml`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.yml`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.js`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.ts`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.cjs`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.mjs`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.cts`,
-    `${dirPrefix}/a/b/c/d/e/f/.config/foorc.mts`,
     `${dirPrefix}/a/b/c/d/e/f/foo.config.js`,
   ];
 
@@ -544,14 +338,7 @@ describe('finds .foorc.js file in first searched dir', () => {
   const startDir = temp.absolutePath('a/b/c/d/e/f');
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/f/.foorc.js'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -589,17 +376,7 @@ describe('finds ESM .foorc.mjs file in first searched dir', () => {
   const startDir = temp.absolutePath(`${dirPrefix}/a/b/c/d/e/f`);
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    `${dirPrefix}/a/b/c/d/e/f/package.json`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.json`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.yaml`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.yml`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.js`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.ts`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.cjs`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.mjs`,
-  ];
+  const expectedFilesChecked = [`${dirPrefix}/a/b/c/d/e/f/.foorc.mjs`];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -634,10 +411,6 @@ describe('finds ESM .foorc.js file in first searched dir', () => {
 
   const expectedFilesChecked = [
     `${dirPrefix}/a/b/c/d/e/f/package.json`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.json`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.yaml`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.yml`,
     `${dirPrefix}/a/b/c/d/e/f/.foorc.js`,
   ];
 
@@ -681,16 +454,7 @@ describe('finds .foorc.cjs file in first searched dir', () => {
   const startDir = temp.absolutePath('a/b/c/d/e/f');
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/f/.foorc.cjs'];
 
   const checkResult = (
     readFileSpy: any,
@@ -737,18 +501,7 @@ describe('finds .foorc.cts file in first searched dir', () => {
   const startDir = temp.absolutePath('a/b/c/d/e/f');
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/.foorc.mjs',
-    'a/b/c/d/e/f/.foorc.cts',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/f/.foorc.cts'];
 
   const checkResult = (
     readFileSpy: any,
@@ -790,19 +543,7 @@ describe('finds ESM .foorc.mts file in first searched dir', () => {
   const startDir = temp.absolutePath(`${dirPrefix}/a/b/c/d/e/f`);
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    `${dirPrefix}/a/b/c/d/e/f/package.json`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.json`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.yaml`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.yml`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.js`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.ts`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.cjs`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.mjs`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.cts`,
-    `${dirPrefix}/a/b/c/d/e/f/.foorc.mts`,
-  ];
+  const expectedFilesChecked = [`${dirPrefix}/a/b/c/d/e/f/.foorc.mts`];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -837,20 +578,7 @@ describe("finds foorc file in first searched dir's .config subdir", () => {
   const startDir = temp.absolutePath('a/b/c/d/e/f');
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/.foorc.mjs',
-    'a/b/c/d/e/f/.foorc.cts',
-    'a/b/c/d/e/f/.foorc.mts',
-    'a/b/c/d/e/f/.config/foorc',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/f/.config/foorc'];
 
   const checkResult = (
     readFileSpy: any,
@@ -892,21 +620,7 @@ describe("finds foorc.json file in first searched dir's .config subdir", () => {
   const startDir = temp.absolutePath('a/b/c/d/e/f');
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/.foorc.mjs',
-    'a/b/c/d/e/f/.foorc.cts',
-    'a/b/c/d/e/f/.foorc.mts',
-    'a/b/c/d/e/f/.config/foorc',
-    'a/b/c/d/e/f/.config/foorc.json',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/f/.config/foorc.json'];
 
   const checkResult = (
     readFileSpy: any,
@@ -948,22 +662,7 @@ describe("finds foorc.yaml file in first searched dir's .config subdir", () => {
   const startDir = temp.absolutePath('a/b/c/d/e/f');
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/.foorc.mjs',
-    'a/b/c/d/e/f/.foorc.cts',
-    'a/b/c/d/e/f/.foorc.mts',
-    'a/b/c/d/e/f/.config/foorc',
-    'a/b/c/d/e/f/.config/foorc.json',
-    'a/b/c/d/e/f/.config/foorc.yaml',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/f/.config/foorc.yaml'];
 
   const checkResult = (
     readFileSpy: any,
@@ -1005,23 +704,7 @@ describe("finds foorc.yml file in first searched dir's .config subdir", () => {
   const startDir = temp.absolutePath('a/b/c/d/e/f');
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/.foorc.mjs',
-    'a/b/c/d/e/f/.foorc.cts',
-    'a/b/c/d/e/f/.foorc.mts',
-    'a/b/c/d/e/f/.config/foorc',
-    'a/b/c/d/e/f/.config/foorc.json',
-    'a/b/c/d/e/f/.config/foorc.yaml',
-    'a/b/c/d/e/f/.config/foorc.yml',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/f/.config/foorc.yml'];
 
   const checkResult = (
     readFileSpy: any,
@@ -1066,24 +749,7 @@ describe("finds foorc.js file in first searched dir's .config subdir", () => {
   const startDir = temp.absolutePath('a/b/c/d/e/f');
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/.foorc.mjs',
-    'a/b/c/d/e/f/.foorc.cts',
-    'a/b/c/d/e/f/.foorc.mts',
-    'a/b/c/d/e/f/.config/foorc',
-    'a/b/c/d/e/f/.config/foorc.json',
-    'a/b/c/d/e/f/.config/foorc.yaml',
-    'a/b/c/d/e/f/.config/foorc.yml',
-    'a/b/c/d/e/f/.config/foorc.js',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/f/.config/foorc.js'];
 
   const checkResult = (
     readFileSpy: any,
@@ -1130,26 +796,7 @@ describe("finds foorc.cjs file in first searched dir's .config subdir", () => {
   const startDir = temp.absolutePath('a/b/c/d/e/f');
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/.foorc.mjs',
-    'a/b/c/d/e/f/.foorc.cts',
-    'a/b/c/d/e/f/.foorc.mts',
-    'a/b/c/d/e/f/.config/foorc',
-    'a/b/c/d/e/f/.config/foorc.json',
-    'a/b/c/d/e/f/.config/foorc.yaml',
-    'a/b/c/d/e/f/.config/foorc.yml',
-    'a/b/c/d/e/f/.config/foorc.js',
-    'a/b/c/d/e/f/.config/foorc.ts',
-    'a/b/c/d/e/f/.config/foorc.cjs',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/f/.config/foorc.cjs'];
 
   const checkResult = (
     readFileSpy: any,
@@ -1198,27 +845,7 @@ describe('skips over empty file to find JS file in first searched dir', () => {
   const explorerOptions = { stopDir: temp.absolutePath('.') };
 
   const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
     'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/.foorc.mjs',
-    'a/b/c/d/e/f/.foorc.cts',
-    'a/b/c/d/e/f/.foorc.mts',
-    'a/b/c/d/e/f/.config/foorc',
-    'a/b/c/d/e/f/.config/foorc.json',
-    'a/b/c/d/e/f/.config/foorc.yaml',
-    'a/b/c/d/e/f/.config/foorc.yml',
-    'a/b/c/d/e/f/.config/foorc.js',
-    'a/b/c/d/e/f/.config/foorc.ts',
-    'a/b/c/d/e/f/.config/foorc.cjs',
-    'a/b/c/d/e/f/.config/foorc.mjs',
-    'a/b/c/d/e/f/.config/foorc.cts',
-    'a/b/c/d/e/f/.config/foorc.mts',
     'a/b/c/d/e/f/foo.config.js',
   ];
 
@@ -1264,12 +891,7 @@ describe('finds package.json in second dir searched, with alternate names', () =
     searchPlaces: ['package.json', '.wowza', 'wowzaConfig.js'],
   };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.wowza',
-    'a/b/c/d/e/f/wowzaConfig.js',
-    'a/b/c/d/e/package.json',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/package.json'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -1312,13 +934,7 @@ describe('finds rc file in third searched dir, skipping packageProp, parsing ext
     searchPlaces: ['.foorc', 'foo.config.js'],
   };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/foo.config.js',
-    'a/b/c/d/e/.foorc',
-    'a/b/c/d/e/foo.config.js',
-    'a/b/c/d/.foorc',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/.foorc'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -1359,10 +975,7 @@ describe('finds package.json file in second searched dir, skipping JS and RC fil
     searchPlaces: ['package.json'],
   } satisfies Partial<Options | OptionsSync>;
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/package.json',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/package.json'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -1401,38 +1014,7 @@ describe('finds .foorc.json in second searched dir', () => {
     stopDir: temp.absolutePath('.'),
   };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/.foorc.mjs',
-    'a/b/c/d/e/f/.foorc.cts',
-    'a/b/c/d/e/f/.foorc.mts',
-    'a/b/c/d/e/f/.config/foorc',
-    'a/b/c/d/e/f/.config/foorc.json',
-    'a/b/c/d/e/f/.config/foorc.yaml',
-    'a/b/c/d/e/f/.config/foorc.yml',
-    'a/b/c/d/e/f/.config/foorc.js',
-    'a/b/c/d/e/f/.config/foorc.ts',
-    'a/b/c/d/e/f/.config/foorc.cjs',
-    'a/b/c/d/e/f/.config/foorc.mjs',
-    'a/b/c/d/e/f/.config/foorc.cts',
-    'a/b/c/d/e/f/.config/foorc.mts',
-    'a/b/c/d/e/f/foo.config.js',
-    'a/b/c/d/e/f/foo.config.ts',
-    'a/b/c/d/e/f/foo.config.cjs',
-    'a/b/c/d/e/f/foo.config.mjs',
-    'a/b/c/d/e/f/foo.config.cts',
-    'a/b/c/d/e/f/foo.config.mts',
-    'a/b/c/d/e/package.json',
-    'a/b/c/d/e/.foorc',
-    'a/b/c/d/e/.foorc.json',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/.foorc.json'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -1471,12 +1053,7 @@ describe('finds .foorc.yaml in first searched dir', () => {
     stopDir: temp.absolutePath('.'),
   };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/f/.foorc.yaml'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -1515,13 +1092,7 @@ describe('finds .foorc.yml in first searched dir', () => {
     stopDir: temp.absolutePath('.'),
   };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/f/.foorc.yml'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -1575,18 +1146,7 @@ describe('adding myfooconfig.js to searchPlaces, finds it in first searched dir'
     ],
   };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/foo.config.cjs',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/foo.config.js',
-    'a/b/c/d/e/f/myfooconfig.js',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/f/myfooconfig.js'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -1634,57 +1194,7 @@ describe('finds JS file traversing from cwd', () => {
     stopDir: temp.absolutePath('.'),
   };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yaml',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.js',
-    'a/b/c/d/e/f/.foorc.ts',
-    'a/b/c/d/e/f/.foorc.cjs',
-    'a/b/c/d/e/f/.foorc.mjs',
-    'a/b/c/d/e/f/.foorc.cts',
-    'a/b/c/d/e/f/.foorc.mts',
-    'a/b/c/d/e/f/.config/foorc',
-    'a/b/c/d/e/f/.config/foorc.json',
-    'a/b/c/d/e/f/.config/foorc.yaml',
-    'a/b/c/d/e/f/.config/foorc.yml',
-    'a/b/c/d/e/f/.config/foorc.js',
-    'a/b/c/d/e/f/.config/foorc.ts',
-    'a/b/c/d/e/f/.config/foorc.cjs',
-    'a/b/c/d/e/f/.config/foorc.mjs',
-    'a/b/c/d/e/f/.config/foorc.cts',
-    'a/b/c/d/e/f/.config/foorc.mts',
-    'a/b/c/d/e/f/foo.config.js',
-    'a/b/c/d/e/f/foo.config.ts',
-    'a/b/c/d/e/f/foo.config.cjs',
-    'a/b/c/d/e/f/foo.config.mjs',
-    'a/b/c/d/e/f/foo.config.cts',
-    'a/b/c/d/e/f/foo.config.mts',
-    'a/b/c/d/e/package.json',
-    'a/b/c/d/e/.foorc',
-    'a/b/c/d/e/.foorc.json',
-    'a/b/c/d/e/.foorc.yaml',
-    'a/b/c/d/e/.foorc.yml',
-    'a/b/c/d/e/.foorc.js',
-    'a/b/c/d/e/.foorc.ts',
-    'a/b/c/d/e/.foorc.cjs',
-    'a/b/c/d/e/.foorc.mjs',
-    'a/b/c/d/e/.foorc.cts',
-    'a/b/c/d/e/.foorc.mts',
-    'a/b/c/d/e/.config/foorc',
-    'a/b/c/d/e/.config/foorc.json',
-    'a/b/c/d/e/.config/foorc.yaml',
-    'a/b/c/d/e/.config/foorc.yml',
-    'a/b/c/d/e/.config/foorc.js',
-    'a/b/c/d/e/.config/foorc.ts',
-    'a/b/c/d/e/.config/foorc.cjs',
-    'a/b/c/d/e/.config/foorc.mjs',
-    'a/b/c/d/e/.config/foorc.cts',
-    'a/b/c/d/e/.config/foorc.mts',
-    'a/b/c/d/e/foo.config.js',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/foo.config.js'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -1731,15 +1241,7 @@ describe('searchPlaces can include subdirectories', () => {
     ],
   };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.config/.foorc.json',
-    'a/b/c/d/e/f/.config/foo/config.json',
-    'a/b/c/d/e/.foorc.json',
-    'a/b/c/d/e/package.json',
-    'a/b/c/d/e/.config/.foorc.json',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/.config/.foorc.json'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -1782,16 +1284,7 @@ describe('directories with the same name as a search place are not treated as fi
 
   const checkResult = (readFileSpy: any, result: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
-    expect(filesChecked).toEqual([
-      'a/b/package.json/c/package.json',
-      'a/b/package.json/c/.foorc.json',
-      'a/b/package.json/package.json',
-      'a/b/package.json/.foorc.json',
-      'a/b/package.json',
-      'a/b/.foorc.json',
-      'a/package.json',
-      'a/.foorc.json',
-    ]);
+    expect(filesChecked).toEqual(['a/b/package.json', 'a/.foorc.json']);
 
     expect(result).toEqual({
       config: { found: true },
@@ -1848,17 +1341,7 @@ describe('custom loaders allow non-default file types', () => {
     },
   };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.things',
-    'a/b/c/d/e/f/.foorc.grumbly',
-    'a/b/c/d/e/package.json',
-    'a/b/c/d/e/.foorc.json',
-    'a/b/c/d/e/.foorc.yml',
-    'a/b/c/d/e/.foorc.things',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/.foorc.things'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -1919,17 +1402,7 @@ describe('adding custom loaders allows for default and non-default file types', 
     },
   };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/f/.foorc.things',
-    'a/b/c/d/e/f/.foorc.grumbly',
-    'a/b/c/d/e/package.json',
-    'a/b/c/d/e/.foorc.json',
-    'a/b/c/d/e/.foorc.yml',
-    'a/b/c/d/e/.foorc.things',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/.foorc.things'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
@@ -1981,18 +1454,7 @@ describe('defaults loaders can be overridden', () => {
     },
   };
 
-  const expectedFilesChecked = [
-    'a/b/c/d/e/f/package.json',
-    'a/b/c/d/e/f/.foorc.json',
-    'a/b/c/d/e/f/foo.config.cjs',
-    'a/b/c/d/e/f/foo.config.js',
-    'a/b/c/d/e/f/foo.config.ts',
-    'a/b/c/d/e/f/.foorc.yml',
-    'a/b/c/d/e/package.json',
-    'a/b/c/d/e/.foorc.json',
-    'a/b/c/d/e/foo.config.cjs',
-    'a/b/c/d/e/foo.config.js',
-  ];
+  const expectedFilesChecked = ['a/b/c/d/e/foo.config.js'];
 
   const checkResult = (readFileSpy: any, result: any, files: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);

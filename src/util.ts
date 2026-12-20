@@ -1,5 +1,6 @@
 import fs, { promises as fsp } from 'fs';
-import { DirToSearch } from './types.js';
+import path from 'path';
+import { DirEntries, DirToSearch } from './types.js';
 
 /**
  * @internal
@@ -80,31 +81,75 @@ export function removeUndefinedValuesFromObject(
   );
 }
 
-/** @internal */
-/* istanbul ignore next -- @preserve */
-export async function isDirectory(path: string): Promise<boolean> {
+export function normalizeDirEntry(entry: string): string {
+  return entry.normalize('NFC').toLowerCase();
+}
+
+export async function isDirectory(dirPath: string): Promise<boolean> {
   try {
-    const stat = await fsp.stat(path);
-    return stat.isDirectory();
-  } catch (e) {
-    if (e.code === 'ENOENT') {
+    return (await fsp.stat(dirPath)).isDirectory();
+  } catch (error) {
+    if (error.code === 'ENOENT') {
       return false;
     }
+    throw error;
+  }
+}
 
-    throw e;
+export function isDirectorySync(dirPath: string): boolean {
+  try {
+    return fs.statSync(dirPath).isDirectory();
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      return false;
+    }
+    throw error;
   }
 }
 
 /** @internal */
 /* istanbul ignore next -- @preserve */
-export function isDirectorySync(path: string): boolean {
+export async function readDirectory(dirPath: string): Promise<DirEntries> {
   try {
-    const stat = fs.statSync(path);
-    return stat.isDirectory();
+    return new Set((await fsp.readdir(dirPath)).map(normalizeDirEntry));
   } catch (e) {
     if (e.code === 'ENOENT') {
-      return false;
+      return null;
     }
-    throw e;
+    return undefined;
   }
+}
+
+/** @internal */
+/* istanbul ignore next -- @preserve */
+export function readDirectorySync(dirPath: string): DirEntries {
+  try {
+    return new Set(fs.readdirSync(dirPath).map(normalizeDirEntry));
+  } catch (e) {
+    if (e.code === 'ENOENT') {
+      return null;
+    }
+    return undefined;
+  }
+}
+
+/**
+ * Returns the directory segments relative to `baseDir` when `targetDir` is
+ * strictly inside `baseDir`, or `null` when it equals or lies outside it.
+ * @internal
+ */
+export function getSubdirSegments(
+  baseDir: string,
+  targetDir: string,
+): Array<string> | null {
+  const relative = path.relative(baseDir, targetDir);
+  if (
+    relative === '' ||
+    relative === '..' ||
+    relative.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relative)
+  ) {
+    return null;
+  }
+  return relative.split(path.sep);
 }

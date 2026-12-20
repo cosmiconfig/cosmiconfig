@@ -107,6 +107,24 @@ export type Cache = Map<string, CosmiconfigResult>;
 export type AsyncCache = Map<string, Promise<CosmiconfigResult>>;
 
 /**
+ * Normalized entry names for a directory.
+ * - `null`: the path does not exist (`ENOENT`).
+ * - `undefined`: listing failed; fall back to the normal filesystem probes.
+ * @internal
+ */
+export type DirEntries = Set<string> | null | undefined;
+
+/**
+ * @internal
+ */
+export type DirCache = Map<string, DirEntries>;
+
+/**
+ * @internal
+ */
+export type AsyncDirCache = Map<string, Promise<DirEntries>>;
+
+/**
  * @public
  */
 export interface Loaders {

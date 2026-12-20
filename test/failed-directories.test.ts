@@ -9,7 +9,7 @@ import {
   OptionsSync,
   defaultLoaders,
 } from '../src';
-import { isNotEsmExt, normalizeDirectorySlash, TempDir } from './util';
+import { normalizeDirectorySlash, TempDir } from './util';
 
 const temp = new TempDir();
 
@@ -32,112 +32,9 @@ describe('gives up if it cannot find the file', () => {
   fs.mkdirSync(globalConfigPath, { recursive: true });
   const relativeGlobalConfigPath = path.relative(temp.dir, globalConfigPath);
 
-  const expectedFilesChecked = [
-    'a/b/package.json',
-    'a/b/.foorc',
-    'a/b/.foorc.json',
-    'a/b/.foorc.yaml',
-    'a/b/.foorc.yml',
-    'a/b/.foorc.js',
-    'a/b/.foorc.ts',
-    'a/b/.foorc.cjs',
-    'a/b/.foorc.mjs',
-    'a/b/.foorc.cts',
-    'a/b/.foorc.mts',
-    'a/b/.config/foorc',
-    'a/b/.config/foorc.json',
-    'a/b/.config/foorc.yaml',
-    'a/b/.config/foorc.yml',
-    'a/b/.config/foorc.js',
-    'a/b/.config/foorc.ts',
-    'a/b/.config/foorc.cjs',
-    'a/b/.config/foorc.mjs',
-    'a/b/.config/foorc.cts',
-    'a/b/.config/foorc.mts',
-    'a/b/foo.config.js',
-    'a/b/foo.config.ts',
-    'a/b/foo.config.cjs',
-    'a/b/foo.config.mjs',
-    'a/b/foo.config.cts',
-    'a/b/foo.config.mts',
-    'a/package.json',
-    'a/.foorc',
-    'a/.foorc.json',
-    'a/.foorc.yaml',
-    'a/.foorc.yml',
-    'a/.foorc.js',
-    'a/.foorc.ts',
-    'a/.foorc.cjs',
-    'a/.foorc.mjs',
-    'a/.foorc.cts',
-    'a/.foorc.mts',
-    'a/.config/foorc',
-    'a/.config/foorc.json',
-    'a/.config/foorc.yaml',
-    'a/.config/foorc.yml',
-    'a/.config/foorc.js',
-    'a/.config/foorc.ts',
-    'a/.config/foorc.cjs',
-    'a/.config/foorc.mjs',
-    'a/.config/foorc.cts',
-    'a/.config/foorc.mts',
-    'a/foo.config.js',
-    'a/foo.config.ts',
-    'a/foo.config.cjs',
-    'a/foo.config.mjs',
-    'a/foo.config.cts',
-    'a/foo.config.mts',
-    'package.json',
-    '.foorc',
-    '.foorc.json',
-    '.foorc.yaml',
-    '.foorc.yml',
-    '.foorc.js',
-    '.foorc.ts',
-    '.foorc.cjs',
-    '.foorc.mjs',
-    '.foorc.cts',
-    '.foorc.mts',
-    '.config/foorc',
-    '.config/foorc.json',
-    '.config/foorc.yaml',
-    '.config/foorc.yml',
-    '.config/foorc.js',
-    '.config/foorc.ts',
-    '.config/foorc.cjs',
-    '.config/foorc.mjs',
-    '.config/foorc.cts',
-    '.config/foorc.mts',
-    'foo.config.js',
-    'foo.config.ts',
-    'foo.config.cjs',
-    'foo.config.mjs',
-    'foo.config.cts',
-    'foo.config.mts',
-    ...[
-      'config',
-      'config.json',
-      'config.yaml',
-      'config.yml',
-      'config.js',
-      'config.ts',
-      'config.cjs',
-      'config.mjs',
-      'config.cts',
-      'config.mts',
-    ].map((place) =>
-      normalizeDirectorySlash(path.join(relativeGlobalConfigPath, place)),
-    ),
-  ];
-
-  const checkResult = (
-    statSpy: any,
-    readFileSpy: any,
-    result: any,
-    files: any,
-  ) => {
-    const statPath = temp.getSpyPathCalls(statSpy);
-    expect(statPath).toEqual([
+  const checkResult = (readdirSpy: any, readFileSpy: any, result: any) => {
+    const readdirPaths = temp.getSpyPathCalls(readdirSpy);
+    expect(readdirPaths).toEqual([
       'a/b',
       'a',
       '',
@@ -145,7 +42,7 @@ describe('gives up if it cannot find the file', () => {
     ]);
 
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
-    expect(filesChecked).toEqual(files);
+    expect(filesChecked).toEqual([]);
 
     expect(result).toBeNull();
   };
@@ -154,25 +51,20 @@ describe('gives up if it cannot find the file', () => {
     const explorer = cosmiconfig('foo', explorerOptions);
 
     const readFileSpy = vi.spyOn(fsPromises, 'readFile');
-    const statSpy = vi.spyOn(fsPromises, 'stat');
+    const readdirSpy = vi.spyOn(fsPromises, 'readdir');
 
     const result = await explorer.search(startDir);
-    checkResult(statSpy, readFileSpy, result, expectedFilesChecked);
+    checkResult(readdirSpy, readFileSpy, result);
   });
 
   test('sync', () => {
     const explorer = cosmiconfigSync('foo', explorerOptions);
 
     const readFileSpy = vi.spyOn(fs, 'readFileSync');
-    const statSpy = vi.spyOn(fs, 'statSync');
+    const readdirSpy = vi.spyOn(fs, 'readdirSync');
 
     const result = explorer.search(startDir);
-    checkResult(
-      statSpy,
-      readFileSpy,
-      result,
-      expectedFilesChecked.filter(isNotEsmExt),
-    );
+    checkResult(readdirSpy, readFileSpy, result);
   });
 });
 
@@ -183,82 +75,10 @@ describe('stops at stopDir and gives up', () => {
   const globalConfigPath = envPaths('foo', { suffix: '' }).config;
   // sorry, we have to create this folder even on a testing system, so we can spy on the reads properly
   fs.mkdirSync(globalConfigPath, { recursive: true });
-  const relativeGlobalConfigPath = path.relative(temp.dir, globalConfigPath);
 
-  const expectedFilesChecked = [
-    'a/b/package.json',
-    'a/b/.foorc',
-    'a/b/.foorc.json',
-    'a/b/.foorc.yaml',
-    'a/b/.foorc.yml',
-    'a/b/.foorc.js',
-    'a/b/.foorc.ts',
-    'a/b/.foorc.cjs',
-    'a/b/.foorc.mjs',
-    'a/b/.foorc.cts',
-    'a/b/.foorc.mts',
-    'a/b/.config/foorc',
-    'a/b/.config/foorc.json',
-    'a/b/.config/foorc.yaml',
-    'a/b/.config/foorc.yml',
-    'a/b/.config/foorc.js',
-    'a/b/.config/foorc.ts',
-    'a/b/.config/foorc.cjs',
-    'a/b/.config/foorc.mjs',
-    'a/b/.config/foorc.cts',
-    'a/b/.config/foorc.mts',
-    'a/b/foo.config.js',
-    'a/b/foo.config.ts',
-    'a/b/foo.config.cjs',
-    'a/b/foo.config.mjs',
-    'a/b/foo.config.cts',
-    'a/b/foo.config.mts',
-    'a/package.json',
-    'a/.foorc',
-    'a/.foorc.json',
-    'a/.foorc.yaml',
-    'a/.foorc.yml',
-    'a/.foorc.js',
-    'a/.foorc.ts',
-    'a/.foorc.cjs',
-    'a/.foorc.mjs',
-    'a/.foorc.cts',
-    'a/.foorc.mts',
-    'a/.config/foorc',
-    'a/.config/foorc.json',
-    'a/.config/foorc.yaml',
-    'a/.config/foorc.yml',
-    'a/.config/foorc.js',
-    'a/.config/foorc.ts',
-    'a/.config/foorc.cjs',
-    'a/.config/foorc.mjs',
-    'a/.config/foorc.cts',
-    'a/.config/foorc.mts',
-    'a/foo.config.js',
-    'a/foo.config.ts',
-    'a/foo.config.cjs',
-    'a/foo.config.mjs',
-    'a/foo.config.cts',
-    'a/foo.config.mts',
-    ...[
-      'config',
-      'config.json',
-      'config.yaml',
-      'config.yml',
-      'config.js',
-      'config.ts',
-      'config.cjs',
-      'config.mjs',
-      'config.cts',
-      'config.mts',
-    ].map((place) =>
-      normalizeDirectorySlash(path.join(relativeGlobalConfigPath, place)),
-    ),
-  ];
-
-  const checkResult = (readFileSpy: any, result: any, files: any) => {
+  const checkResult = (readFileSpy: any, result: any) => {
     const filesChecked = temp.getSpyPathCalls(readFileSpy);
-    expect(filesChecked).toEqual(files);
+    expect(filesChecked).toEqual([]);
 
     expect(result).toBeNull();
   };
@@ -268,7 +88,7 @@ describe('stops at stopDir and gives up', () => {
 
     const readFileSpy = vi.spyOn(fsPromises, 'readFile');
     const result = await explorer.search(startDir);
-    checkResult(readFileSpy, result, expectedFilesChecked);
+    checkResult(readFileSpy, result);
   });
 
   test('sync', () => {
@@ -276,7 +96,7 @@ describe('stops at stopDir and gives up', () => {
 
     const readFileSpy = vi.spyOn(fs, 'readFileSync');
     const result = explorer.search(startDir);
-    checkResult(readFileSpy, result, expectedFilesChecked.filter(isNotEsmExt));
+    checkResult(readFileSpy, result);
   });
 });
 
