@@ -4,17 +4,22 @@ import { globalConfigSearchPlaces } from './defaults';
 import { ExplorerBase, getExtensionDescription } from './ExplorerBase.js';
 import { hasOwn, mergeAll } from './merge';
 import {
+  AsyncDirCache,
   Config,
   CosmiconfigResult,
-  InternalOptions,
+  DirEntries,
   DirToSearch,
+  InternalOptions,
 } from './types.js';
 import {
   decodeFileContent,
   emplace,
   getPropertyByPath,
   getSearchCacheKey,
+  getSubdirSegments,
   isDirectory,
+  normalizeDirEntry,
+  readDirectory,
 } from './util.js';
 
 /**
@@ -46,7 +51,21 @@ export class Explorer extends ExplorerBase<InternalOptions> {
     }
 
     from = path.resolve(from);
-    const dirs = this.#getDirs(from);
+    const dirCache: AsyncDirCache = this.dirCache ?? new Map();
+    const getDirEntries = async (dirPath: string): Promise<DirEntries> => {
+      if (dirCache.has(dirPath)) {
+        return await dirCache.get(dirPath)!;
+      }
+      const promise = readDirectory(dirPath).then((entries) => {
+        if (entries === undefined && dirCache.get(dirPath) === promise) {
+          dirCache.delete(dirPath);
+        }
+        return entries;
+      });
+      dirCache.set(dirPath, promise);
+      return await promise;
+    };
+    const dirs = this.#getDirs(from, getDirEntries);
     const firstDirIter = await dirs.next();
     /* istanbul ignore if -- @preserve */
     if (firstDirIter.done) {
@@ -57,12 +76,26 @@ export class Explorer extends ExplorerBase<InternalOptions> {
     }
     let currentDir = firstDirIter.value;
     const search = async (): Promise<CosmiconfigResult> => {
-      /* istanbul ignore if -- @preserve */
-      if (await isDirectory(currentDir.path)) {
+      const currentEntries = await getDirEntries(currentDir.path);
+      if (
+        currentEntries !== null &&
+        (currentEntries !== undefined || (await isDirectory(currentDir.path)))
+      ) {
         for (const filepath of this.getSearchPlacesForDir(
           currentDir,
           globalConfigSearchPlaces,
         )) {
+          if (
+            currentEntries !== undefined &&
+            !(await this.#hasCandidateFile(
+              currentDir.path,
+              currentEntries,
+              filepath,
+              getDirEntries,
+            ))
+          ) {
+            continue;
+          }
           try {
             const result = await this.#readConfiguration(filepath);
             if (
@@ -185,6 +218,43 @@ export class Explorer extends ExplorerBase<InternalOptions> {
     }
   }
 
+  async #hasCandidateFile(
+    currentDir: string,
+    currentEntries: Set<string>,
+    filepath: string,
+    getDirEntries: (dirPath: string) => Promise<DirEntries>,
+  ): Promise<boolean> {
+    const placeDir = path.dirname(filepath);
+    const placeName = normalizeDirEntry(path.basename(filepath));
+    if (placeDir === currentDir) {
+      return currentEntries.has(placeName);
+    }
+    const segments = getSubdirSegments(currentDir, placeDir);
+    let entries: DirEntries;
+    if (segments === null) {
+      entries = await getDirEntries(placeDir);
+    } else {
+      let dir = currentDir;
+      entries = currentEntries;
+      for (const segment of segments) {
+        if (!entries.has(normalizeDirEntry(segment))) {
+          return false;
+        }
+        dir = path.join(dir, segment);
+        entries = await getDirEntries(dir);
+        if (entries === null) {
+          return false;
+        }
+        if (entries === undefined) {
+          return true;
+        }
+      }
+    }
+    return (
+      entries === undefined || (entries !== null && entries.has(placeName))
+    );
+  }
+
   async #fileExists(path: string): Promise<boolean> {
     try {
       await fs.stat(path);
@@ -194,7 +264,10 @@ export class Explorer extends ExplorerBase<InternalOptions> {
     }
   }
 
-  async *#getDirs(startDir: string): AsyncIterableIterator<DirToSearch> {
+  async *#getDirs(
+    startDir: string,
+    getDirEntries: (dirPath: string) => Promise<DirEntries>,
+  ): AsyncIterableIterator<DirToSearch> {
     switch (this.config.searchStrategy) {
       case 'none': {
         // only check in the passed directory (defaults to working directory)
@@ -205,10 +278,13 @@ export class Explorer extends ExplorerBase<InternalOptions> {
         let currentDir = startDir;
         while (true) {
           yield { path: currentDir, isGlobalConfig: false };
+          const entries = await getDirEntries(currentDir);
           let foundPackageFile = false;
-          for (const ext of ['json', 'yaml']) {
-            const packageFile = path.join(currentDir, `package.${ext}`);
-            if (await this.#fileExists(packageFile)) {
+          for (const name of ['package.json', 'package.yaml']) {
+            if (
+              (entries === undefined || entries?.has(name)) &&
+              (await this.#fileExists(path.join(currentDir, name)))
+            ) {
               foundPackageFile = true;
               break;
             }

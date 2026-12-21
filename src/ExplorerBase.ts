@@ -3,12 +3,14 @@ import os from 'os';
 import path from 'path';
 import {
   AsyncCache,
+  AsyncDirCache,
   Cache,
   Config,
   CosmiconfigResult,
+  DirCache,
+  DirToSearch,
   InternalOptions,
   InternalOptionsSync,
-  DirToSearch,
 } from './types.js';
 import { getPropertyByPath } from './util.js';
 
@@ -27,12 +29,14 @@ export abstract class ExplorerBase<
   protected readonly searchCache?: T extends InternalOptionsSync
     ? Cache
     : AsyncCache;
+  protected dirCache?: T extends InternalOptionsSync ? DirCache : AsyncDirCache;
 
   public constructor(options: Readonly<T>) {
     this.config = options;
     if (options.cache) {
       this.loadCache = new Map();
       this.searchCache = new Map();
+      this.dirCache = new Map();
     }
     this.#validateConfig();
   }
@@ -73,6 +77,9 @@ export abstract class ExplorerBase<
   public clearSearchCache(): void {
     if (this.searchCache) {
       this.searchCache.clear();
+    }
+    if (this.dirCache) {
+      this.dirCache = new Map();
     }
   }
 
