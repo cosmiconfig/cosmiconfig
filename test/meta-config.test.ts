@@ -224,4 +224,199 @@ describe('cosmiconfig meta config', () => {
       });
     });
   });
+
+  describe('meta config in package files', () => {
+    const currentDir = process.cwd();
+
+    beforeEach(() => {
+      temp.createFile('.foorc', 'a: b');
+      temp.createFile('.foo-config', 'a: c');
+      process.chdir(temp.dir);
+    });
+
+    afterEach(() => {
+      process.chdir(currentDir);
+    });
+
+    describe('uses searchPlaces from package.json', () => {
+      beforeEach(() => {
+        temp.createFile(
+          'package.json',
+          JSON.stringify({
+            cosmiconfig: {
+              searchPlaces: ['.{name}-config'],
+              mergeSearchPlaces: false,
+            },
+          }),
+        );
+      });
+
+      const expected = {
+        config: { a: 'c' },
+        filepath: temp.absolutePath('.foo-config'),
+      };
+
+      test('async', async () => {
+        const explorer = cosmiconfig('foo', {
+          stopDir: temp.absolutePath('.'),
+        });
+        expect(await explorer.search(temp.dir)).toEqual(expected);
+      });
+
+      test('sync', () => {
+        const explorer = cosmiconfigSync('foo', {
+          stopDir: temp.absolutePath('.'),
+        });
+        expect(explorer.search(temp.dir)).toEqual(expected);
+      });
+    });
+
+    describe('loads tool config from package.json meta config without double extraction', () => {
+      beforeEach(() => {
+        temp.createFile(
+          'package.json',
+          JSON.stringify({
+            cosmiconfig: {
+              searchPlaces: [],
+              mergeSearchPlaces: false,
+            },
+            foo: {
+              foo: 'nested',
+              a: 'd',
+            },
+          }),
+        );
+      });
+
+      const expected = {
+        config: { foo: 'nested', a: 'd' },
+        filepath: temp.absolutePath('package.json'),
+      };
+
+      test('async', async () => {
+        const explorer = cosmiconfig('foo', {
+          searchPlaces: ['.foorc'],
+          stopDir: temp.absolutePath('.'),
+        });
+        expect(await explorer.search(temp.dir)).toEqual(expected);
+      });
+
+      test('sync', () => {
+        const explorer = cosmiconfigSync('foo', {
+          searchPlaces: ['.foorc'],
+          stopDir: temp.absolutePath('.'),
+        });
+        expect(explorer.search(temp.dir)).toEqual(expected);
+      });
+    });
+
+    test('throws when package.json meta config supplies loaders', () => {
+      temp.createFile(
+        'package.json',
+        JSON.stringify({ cosmiconfig: { loaders: [] } }),
+      );
+
+      expect(() => cosmiconfigSync('foo')).toThrow(
+        'Can not specify loaders in meta config file',
+      );
+    });
+
+    test('throws when package.json meta config supplies searchStrategy', () => {
+      temp.createFile(
+        'package.json',
+        JSON.stringify({ cosmiconfig: { searchStrategy: 'global' } }),
+      );
+
+      expect(() => cosmiconfigSync('foo')).toThrow(
+        'Can not specify searchStrategy in meta config file',
+      );
+    });
+
+    describe('ignores package.json without cosmiconfig key and uses .config/config.yml', () => {
+      beforeEach(() => {
+        temp.createFile('package.json', JSON.stringify({ name: 'app' }));
+        temp.createFile(
+          '.config/config.yml',
+          'cosmiconfig:\n  searchPlaces: [".foo-config"]\n  mergeSearchPlaces: false',
+        );
+      });
+
+      const expected = {
+        config: { a: 'c' },
+        filepath: temp.absolutePath('.foo-config'),
+      };
+
+      test('async', async () => {
+        const explorer = cosmiconfig('foo', {
+          stopDir: temp.absolutePath('.'),
+        });
+        expect(await explorer.search(temp.dir)).toEqual(expected);
+      });
+
+      test('sync', () => {
+        const explorer = cosmiconfigSync('foo', {
+          stopDir: temp.absolutePath('.'),
+        });
+        expect(explorer.search(temp.dir)).toEqual(expected);
+      });
+    });
+
+    describe('uses searchPlaces from package.yaml', () => {
+      beforeEach(() => {
+        temp.createFile(
+          'package.yaml',
+          'cosmiconfig:\n  searchPlaces: [".foo-config"]\n  mergeSearchPlaces: false',
+        );
+      });
+
+      const expected = {
+        config: { a: 'c' },
+        filepath: temp.absolutePath('.foo-config'),
+      };
+
+      test('async', async () => {
+        const explorer = cosmiconfig('foo', {
+          stopDir: temp.absolutePath('.'),
+        });
+        expect(await explorer.search(temp.dir)).toEqual(expected);
+      });
+
+      test('sync', () => {
+        const explorer = cosmiconfigSync('foo', {
+          stopDir: temp.absolutePath('.'),
+        });
+        expect(explorer.search(temp.dir)).toEqual(expected);
+      });
+    });
+
+    describe('loads tool config from package.yaml meta config', () => {
+      beforeEach(() => {
+        temp.createFile(
+          'package.yaml',
+          'cosmiconfig:\n  searchPlaces: []\n  mergeSearchPlaces: false\nfoo:\n  a: d',
+        );
+      });
+
+      const expected = {
+        config: { a: 'd' },
+        filepath: temp.absolutePath('package.yaml'),
+      };
+
+      test('async', async () => {
+        const explorer = cosmiconfig('foo', {
+          searchPlaces: ['.foorc'],
+          stopDir: temp.absolutePath('.'),
+        });
+        expect(await explorer.search(temp.dir)).toEqual(expected);
+      });
+
+      test('sync', () => {
+        const explorer = cosmiconfigSync('foo', {
+          searchPlaces: ['.foorc'],
+          stopDir: temp.absolutePath('.'),
+        });
+        expect(explorer.search(temp.dir)).toEqual(expected);
+      });
+    });
+  });
 });
