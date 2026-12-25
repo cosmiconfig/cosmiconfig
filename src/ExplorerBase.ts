@@ -91,9 +91,11 @@ export abstract class ExplorerBase<
     if (config === undefined) {
       return { filepath, config: undefined, isEmpty: true };
     }
+    // package.* files already have packageProp extracted in #loadConfiguration
     if (
-      this.config.applyPackagePropertyPathToConfiguration ||
-      this.#loadingMetaConfig
+      (this.config.applyPackagePropertyPathToConfiguration ||
+        this.#loadingMetaConfig) &&
+      path.basename(filepath, path.extname(filepath)) !== 'package'
     ) {
       const packageProp = this.config.packageProp ?? this.config.moduleName;
       config = getPropertyByPath(config, packageProp);
