@@ -38,8 +38,14 @@ export class Explorer extends ExplorerBase<InternalOptions> {
   public async search(from = ''): Promise<CosmiconfigResult> {
     if (this.config.metaConfigFilePath) {
       this.loadingMetaConfig = true;
-      const config = await this.load(this.config.metaConfigFilePath);
-      this.loadingMetaConfig = false;
+      let config;
+      try {
+        config = await this.load(this.config.metaConfigFilePath);
+      } finally {
+        // reset even when loading the meta config throws, or every later
+        // load on this explorer would extract the package property
+        this.loadingMetaConfig = false;
+      }
       if (config && !config.isEmpty) {
         return config;
       }

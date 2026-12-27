@@ -224,4 +224,41 @@ describe('cosmiconfig meta config', () => {
       });
     });
   });
+
+  describe('a meta config that fails to load does not corrupt later loads', () => {
+    const currentDir = process.cwd();
+
+    beforeEach(() => {
+      temp.createFile(
+        '.config/config.yml',
+        'cosmiconfig:\n  searchPlaces: [".foo-config"]\n  mergeSearchPlaces: false',
+      );
+      temp.createFile('.foo-config', 'a: c');
+      temp.createFile('other.json', '{"foo":{"a":1},"b":2}');
+      process.chdir(temp.dir);
+    });
+
+    afterEach(() => {
+      process.chdir(currentDir);
+    });
+
+    test('async', async () => {
+      const explorer = cosmiconfig('foo');
+      // break the meta config after the explorer was created
+      temp.createFile('.config/config.yml', 'cosmiconfig: [unclosed');
+      await expect(explorer.search(temp.dir)).rejects.toThrow();
+
+      const result = await explorer.load(temp.absolutePath('other.json'));
+      expect(result?.config).toEqual({ foo: { a: 1 }, b: 2 });
+    });
+
+    test('sync', () => {
+      const explorer = cosmiconfigSync('foo');
+      temp.createFile('.config/config.yml', 'cosmiconfig: [unclosed');
+      expect(() => explorer.search(temp.dir)).toThrow();
+
+      const result = explorer.load(temp.absolutePath('other.json'));
+      expect(result?.config).toEqual({ foo: { a: 1 }, b: 2 });
+    });
+  });
 });
