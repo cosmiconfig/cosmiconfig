@@ -678,3 +678,19 @@ describe('with cache disabled, does not cache file results', () => {
     checkResult(readFileSpy, result);
   });
 });
+
+describe('failed async load is not cached', () => {
+  test('retrying after fixing the file succeeds without clearing caches', async () => {
+    const loadPath = temp.absolutePath('a/b/c/d/.foorc.json');
+    temp.createFile('a/b/c/d/.foorc.json', '{ invalid json');
+    const explorer = cosmiconfig('foo');
+
+    await expect(explorer.load(loadPath)).rejects.toThrow();
+
+    temp.createFile('a/b/c/d/.foorc.json', '{ "fixed": true }');
+    await expect(explorer.load(loadPath)).resolves.toEqual({
+      filepath: loadPath,
+      config: { fixed: true },
+    });
+  });
+});
