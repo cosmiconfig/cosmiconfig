@@ -11,6 +11,18 @@ export function emplace<K, V>(map: Map<K, V>, key: K, fn: () => V): V {
   }
   const result = fn();
   map.set(key, result);
+  if (result instanceof Promise) {
+    // Async loads/searches cache their promise so concurrent callers share
+    // one operation, but a rejection must not be cached: fixing a broken
+    // config file and retrying should re-read it, matching the sync API
+    // (where a throw is never cached). The identity check avoids evicting
+    // a newer entry cached after this one was cleared.
+    result.catch(() => {
+      if (map.get(key) === result) {
+        map.delete(key);
+      }
+    });
+  }
   return result;
 }
 
